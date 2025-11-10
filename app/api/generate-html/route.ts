@@ -86,8 +86,8 @@ export async function POST (request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: isVercel 
-        ? 'HTML generated (preview only - not persisted on Vercel)' 
+      message: isVercel
+        ? 'HTML generated (preview only - not persisted on Vercel)'
         : 'HTML file updated successfully',
       html: isVercel ? html : undefined
     })
@@ -104,7 +104,12 @@ export async function GET () {
   try {
     // On Vercel, generate HTML on the fly
     if (isVercel) {
-      const response = await fetch(new URL('/api/content', process.env.VERCEL_URL || 'http://localhost:3000'))
+      const response = await fetch(
+        new URL(
+          '/api/content',
+          process.env.VERCEL_URL || 'http://localhost:3000'
+        )
+      )
       const data: ContentData = await response.json()
       const html = generateAuthorWebsite(data)
       return new NextResponse(html, {

@@ -31,7 +31,9 @@ export default function Dashboard () {
   const [versions, setVersions] = useState<Version[]>([])
   const [showVersions, setShowVersions] = useState(false)
   const [rollingBack, setRollingBack] = useState(false)
-  const isVercel = typeof window !== 'undefined' && window.location.hostname.includes('vercel.app')
+  const isVercel =
+    typeof window !== 'undefined' &&
+    window.location.hostname.includes('vercel.app')
 
   useEffect(() => {
     fetchContent()
@@ -242,7 +244,10 @@ export default function Dashboard () {
       if (!generateResponse.ok) throw new Error('Failed to generate HTML')
 
       const result = await generateResponse.json()
-      setMessage(result.message || '✅ Content saved and website generated successfully!')
+      setMessage(
+        result.message || '✅ Content saved and website generated successfully!'
+      )
+      window.scrollTo({ top: 0, behavior: 'smooth' })
       await fetchVersions()
     } catch (error) {
       console.error('Error saving:', error)
@@ -289,8 +294,10 @@ export default function Dashboard () {
         {isVercel && (
           <div className='mb-6 p-4 bg-yellow-100 border-2 border-yellow-400 rounded-lg'>
             <p className='text-yellow-900'>
-              <strong>⚠️ Demo Mode:</strong> This is a Vercel deployment. Changes you make will generate a preview but won't be saved permanently. 
-              For full functionality with data persistence, run this project locally or connect a database.
+              <strong>⚠️ Demo Mode:</strong> This is a Vercel deployment.
+              Changes you make will generate a preview but won't be saved
+              permanently. For full functionality with data persistence, run
+              this project locally or connect a database.
             </p>
           </div>
         )}

@@ -267,12 +267,37 @@ export function generateAuthorWebsite (data: ContentData): string {
                 width: 100%; max-width: 250px;
             }
         }
-        .fade-in {
-            opacity: 0; transform: translateY(20px);
-            transition: opacity 0.6s ease, transform 0.6s ease;
+        
+        /* Pure CSS scroll-driven animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
-        .fade-in.visible {
-            opacity: 1; transform: translateY(0);
+        
+        .fade-in {
+            animation: fadeInUp 0.8s ease-out forwards;
+            animation-timeline: view();
+            animation-range: entry 0% cover 30%;
+        }
+        
+        /* Fallback for browsers that don't support animation-timeline */
+        @supports not (animation-timeline: view()) {
+            .fade-in {
+                opacity: 0;
+                transform: translateY(40px);
+                transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+            }
+            
+            .fade-in.visible {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
     </style>
 </head>
@@ -329,32 +354,52 @@ export function generateAuthorWebsite (data: ContentData): string {
     </footer>
 
     <script>
-        const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -100px 0px' };
-        const observer = new IntersectionObserver(function(entries) {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) entry.target.classList.add('visible');
-            });
-        }, observerOptions);
-        document.addEventListener('DOMContentLoaded', function() {
-            document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
-        });
-        const sections = document.querySelectorAll('section');
-        const navLinks = document.querySelectorAll('nav a');
-        window.addEventListener('scroll', () => {
-            let current = '';
-            sections.forEach(section => {
-                const sectionTop = section.offsetTop;
-                if (scrollY >= (sectionTop - 200)) {
-                    current = section.getAttribute('id');
-                }
-            });
-            navLinks.forEach(link => {
-                link.style.color = '';
-                if (link.getAttribute('href').slice(1) === current) {
-                    link.style.color = 'var(--color-gold)';
-                }
-            });
-        });
+        // Navigation highlighting on scroll
+        (function() {
+            function updateNavHighlight() {
+                const sections = document.querySelectorAll('section');
+                const navLinks = document.querySelectorAll('nav a');
+                let current = '';
+                
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (window.scrollY >= (sectionTop - 200)) {
+                        current = section.getAttribute('id');
+                    }
+                });
+                
+                navLinks.forEach(link => {
+                    link.style.color = '';
+                    if (link.getAttribute('href').slice(1) === current) {
+                        link.style.color = 'var(--color-gold)';
+                    }
+                });
+            }
+            
+            window.addEventListener('scroll', updateNavHighlight);
+            setTimeout(updateNavHighlight, 100);
+        })();
+        
+        // Fallback animation for browsers without animation-timeline support
+        if (!CSS.supports('animation-timeline: view()')) {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1, rootMargin: '0px 0px -100px 0px' });
+            
+            const initFallback = () => {
+                document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+            };
+            
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initFallback);
+            } else {
+                initFallback();
+            }
+        }
     </script>
 </body>
 </html>`
