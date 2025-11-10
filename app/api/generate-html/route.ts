@@ -8,6 +8,7 @@ const DATA_FILE_PATH = path.join(process.cwd(), 'data', 'content.json')
 const HTML_FILE_PATH = path.join(process.cwd(), 'public', 'website.html')
 const VERSIONS_DIR = path.join(process.cwd(), 'public', 'versions')
 const MAX_VERSIONS = 5
+const isVercel = process.env.VERCEL === '1'
 
 async function ensureVersionsDir () {
   try {
@@ -55,24 +56,40 @@ export async function POST (request: NextRequest) {
     const body = await request.json().catch(() => ({}))
     const shouldSaveVersion = body.saveVersion === true
 
-    // Read the current content data
-    const fileContent = await fs.readFile(DATA_FILE_PATH, 'utf-8')
-    const data: ContentData = JSON.parse(fileContent)
+    // Get content data - either from request body or from file
+    let data: ContentData
+    if (body.content) {
+      data = body.content
+    } else {
+      if (isVercel) {
+        // On Vercel, use default content from API
+        const response = await fetch(new URL('/api/content', request.url))
+        data = await response.json()
+      } else {
+        const fileContent = await fs.readFile(DATA_FILE_PATH, 'utf-8')
+        data = JSON.parse(fileContent)
+      }
+    }
 
     // Generate HTML content with sanitized data
     const html = generateAuthorWebsite(data)
 
-    // Only save version if explicitly requested (from Save button)
-    if (shouldSaveVersion) {
+    // Only save version if explicitly requested and not on Vercel
+    if (shouldSaveVersion && !isVercel) {
       await saveVersion(html, data)
     }
 
-    // Write to main HTML file
-    await fs.writeFile(HTML_FILE_PATH, html, 'utf-8')
+    // Write to main HTML file (skip on Vercel)
+    if (!isVercel) {
+      await fs.writeFile(HTML_FILE_PATH, html, 'utf-8')
+    }
 
     return NextResponse.json({
       success: true,
-      message: 'HTML file updated successfully'
+      message: isVercel 
+        ? 'HTML generated (preview only - not persisted on Vercel)' 
+        : 'HTML file updated successfully',
+      html: isVercel ? html : undefined
     })
   } catch (error) {
     console.error('Error generating HTML:', error)
@@ -85,6 +102,19 @@ export async function POST (request: NextRequest) {
 
 export async function GET () {
   try {
+    // On Vercel, generate HTML on the fly
+    if (isVercel) {
+      const response = await fetch(new URL('/api/content', process.env.VERCEL_URL || 'http://localhost:3000'))
+      const data: ContentData = await response.json()
+      const html = generateAuthorWebsite(data)
+      return new NextResponse(html, {
+        headers: {
+          'Content-Type': 'text/html'
+        }
+      })
+    }
+
+    // Locally, read from file
     const html = await fs.readFile(HTML_FILE_PATH, 'utf-8')
     return new NextResponse(html, {
       headers: {

@@ -18,22 +18,30 @@ export default function Preview () {
       setError('')
 
       // Generate the HTML without saving a version
-      await fetch('/api/generate-html', {
+      const generateResponse = await fetch('/api/generate-html', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ saveVersion: false })
       })
 
-      // Then fetch it
-      const response = await fetch('/api/generate-html')
+      if (!generateResponse.ok) {
+        throw new Error('Failed to generate HTML')
+      }
 
-      if (response.ok) {
-        const html = await response.text()
-        setHtmlContent(html)
+      const generateData = await generateResponse.json()
+
+      // If we're on Vercel, the HTML is returned directly
+      if (generateData.html) {
+        setHtmlContent(generateData.html)
       } else {
-        setError(
-          'HTML file not found. Please save your changes in the dashboard first.'
-        )
+        // Otherwise fetch it from the file
+        const response = await fetch('/api/generate-html')
+        if (response.ok) {
+          const html = await response.text()
+          setHtmlContent(html)
+        } else {
+          setError('Error loading preview')
+        }
       }
     } catch (err) {
       console.error('Error fetching HTML:', err)

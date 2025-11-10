@@ -5,10 +5,16 @@ import path from 'path'
 const VERSIONS_DIR = path.join(process.cwd(), 'public', 'versions')
 const HTML_FILE_PATH = path.join(process.cwd(), 'public', 'website.html')
 const DATA_FILE_PATH = path.join(process.cwd(), 'data', 'content.json')
+const isVercel = process.env.VERCEL === '1'
 
 // GET - List all versions
 export async function GET () {
   try {
+    // On Vercel, versions aren't persisted
+    if (isVercel) {
+      return NextResponse.json({ versions: [] })
+    }
+
     await fs.access(VERSIONS_DIR)
     const files = await fs.readdir(VERSIONS_DIR)
 
@@ -36,6 +42,14 @@ export async function GET () {
 // POST - Rollback to a specific version
 export async function POST (request: NextRequest) {
   try {
+    // On Vercel, rollback is not supported
+    if (isVercel) {
+      return NextResponse.json(
+        { error: 'Version rollback is not available on Vercel deployment' },
+        { status: 400 }
+      )
+    }
+
     const { filename } = await request.json()
 
     if (!filename || !filename.startsWith('website_v')) {

@@ -31,6 +31,7 @@ export default function Dashboard () {
   const [versions, setVersions] = useState<Version[]>([])
   const [showVersions, setShowVersions] = useState(false)
   const [rollingBack, setRollingBack] = useState(false)
+  const isVercel = typeof window !== 'undefined' && window.location.hostname.includes('vercel.app')
 
   useEffect(() => {
     fetchContent()
@@ -228,17 +229,20 @@ export default function Dashboard () {
 
       if (!saveResponse.ok) throw new Error('Failed to save content')
 
-      // Generate HTML with versioning
+      // Generate HTML with versioning, pass content for Vercel
       const generateResponse = await fetch(
         '/api/generate-html?saveVersion=true',
         {
-          method: 'POST'
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ saveVersion: true, content })
         }
       )
 
       if (!generateResponse.ok) throw new Error('Failed to generate HTML')
 
-      setMessage('✅ Content saved and website generated successfully!')
+      const result = await generateResponse.json()
+      setMessage(result.message || '✅ Content saved and website generated successfully!')
       await fetchVersions()
     } catch (error) {
       console.error('Error saving:', error)
@@ -282,6 +286,15 @@ export default function Dashboard () {
       </header>
 
       <main className='max-w-6xl mx-auto px-6 py-8'>
+        {isVercel && (
+          <div className='mb-6 p-4 bg-yellow-100 border-2 border-yellow-400 rounded-lg'>
+            <p className='text-yellow-900'>
+              <strong>⚠️ Demo Mode:</strong> This is a Vercel deployment. Changes you make will generate a preview but won't be saved permanently. 
+              For full functionality with data persistence, run this project locally or connect a database.
+            </p>
+          </div>
+        )}
+
         {message && (
           <div
             className={`mb-6 p-4 rounded-lg ${
