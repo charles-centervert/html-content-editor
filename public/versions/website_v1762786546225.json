@@ -1,0 +1,32 @@
+{
+  "name": "Charles Togle Book Store",
+  "email": "charles3togle@gmail.com",
+  "bookDescription": "Welcome to our curated collection of literary masterpieces and contemporary bestsellers. We pride ourselves on providing quality books for every reader.",
+  "imageSources": [
+    "/uploads/posa_1762786158464_0fp9q5.png"
+  ],
+  "workingHours": "Monday - Friday: 9:00 AM - 8:00 PM, Saturday: 10:00 AM - 6:00 PM, Sunday: Closed",
+  "books": [
+    {
+      "id": "1",
+      "title": "The Great Adventure",
+      "author": "Jane Smith",
+      "price": "19.99",
+      "description": "An epic journey through uncharted territories."
+    },
+    {
+      "id": "2",
+      "title": "Mystery at Midnight",
+      "author": "Robert Johnson",
+      "price": "24.99",
+      "description": "A thrilling mystery that will keep you guessing until the end."
+    },
+    {
+      "id": "1762786161260",
+      "title": "Sample third book",
+      "author": "Author Name",
+      "price": "24.99",
+      "description": "Sample book description"
+    }
+  ]
+}
